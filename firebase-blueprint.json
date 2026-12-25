@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user study preferences, daily reminder config, and streak tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderTime": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "maxLength": 5 },
+        "reminderDays": { "type": "array", "description": "Day numbers 0-6 (max 7 items)." },
+        "focusSubject": { "type": "string", "maxLength": 40 },
+        "targetScore": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "lastCompletedDate": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "reminderEnabled", "reminderTime", "reminderDays", "focusSubject", "targetScore", "streakDays", "lastCompletedDate", "createdAt", "updatedAt"]
+    },
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "Completed mock test or drill attempt with official 1/3 negative marking breakdown.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["full-mock", "quick-30", "new-2026", "subject-drill", "repeated-pyq"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "totalQuestions": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "wrongCount": { "type": "number" },
+        "skippedCount": { "type": "number" },
+        "blankCount": { "type": "number" },
+        "score": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "accuracyPct": { "type": "number" },
+        "timeUsedSec": { "type": "number" },
+        "durationLimitSec": { "type": "number" },
+        "answerMap": { "type": "object" },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examId", "mode", "title", "totalQuestions", "correctCount", "wrongCount", "skippedCount", "blankCount", "score", "maxMarks", "accuracyPct", "timeUsedSec", "durationLimitSec", "answerMap", "createdAtMs", "createdAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved question bookmark for quick revision.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionId", "examId", "subject", "note", "createdAtMs", "createdAt"]
+    },
+    "ExamRequest": {
+      "title": "ExamRequest",
+      "description": "User request for adding future exams or content updates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "board": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examName", "board", "notes", "createdAtMs", "createdAt"]
+    },
+    "CatalogExam": {
+      "title": "CatalogExam",
+      "description": "Remote published exam catalog entry managed by app admin for future updates.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "board": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "year": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "totalQuestions": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examId", "name", "board", "year", "isPublished", "totalQuestions", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and study reminder preferences."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExamAttempt" },
+      "description": "User's saved mock test and practice drill attempts."
+    },
+    "/users/{userId}/bookmarks/{questionId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "User's saved question bookmarks."
+    },
+    "/users/{userId}/examRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ExamRequest" },
+      "description": "User's requests for future exams and syllabus updates."
+    },
+    "/catalogExams/{examId}": {
+      "schema": { "$ref": "#/entities/CatalogExam" },
+      "description": "Admin-managed remote exam catalog for future updates."
+    }
+  }
+}

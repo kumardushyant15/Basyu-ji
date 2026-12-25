@@ -1,0 +1,6 @@
+{
+  "name": "Basyu 0.0.2",
+  "description": "Always-ready Hinglish voice companion with Hey Basyu wake word, continuous voice chat, native Indian Hinglish voices, customizable background photos, and lock-screen media controls.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
